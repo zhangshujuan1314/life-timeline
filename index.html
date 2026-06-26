@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光阴账本 — Life Timeline</title>
+<meta name="description" content="一条温暖的时间长河，记录生命中每一个珍贵瞬间。数据完全离线保存在本地。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== CLAUDE DESIGN SYSTEM ===== */
+:root {
+  /* Surface */
+  --canvas: #faf9f5;
+  --surface-soft: #f5f0e8;
+  --surface-card: #efe9de;
+  --surface-cream-strong: #e8e0d2;
+  --surface-dark: #181715;
+  --surface-dark-elevated: #252320;
+  --surface-dark-soft: #1f1e1b;
+
+  /* Text */
+  --ink: #141413;
+  --body-strong: #252523;
+  --body: #3d3d3a;
+  --muted: #6c6a64;
+  --muted-soft: #8e8b82;
+  --on-primary: #ffffff;
+  --on-dark: #faf9f5;
+  --on-dark-soft: #a09d96;
+
+  /* Brand */
+  --primary: #cc785c;
+  --primary-active: #a9583e;
+  --primary-disabled: #e6dfd8;
+  --hairline: #e6dfd8;
+  --hairline-soft: #ebe6df;
+  --accent-teal: #5db8a6;
+  --accent-amber: #e8a55a;
+  --accent-rose: #d4919e;
+  --accent-blue: #6b9ec2;
+  --accent-green: #6bab7a;
+
+  /* Category surfaces */
+  --cat-work-bg: #faf3ed;
+  --cat-travel-bg: #edf4f7;
+  --cat-family-bg: #faf0f3;
+  --cat-health-bg: #eef5f0;
+  --cat-other-bg: #f3f1ec;
+
+  /* Radius */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-pill: 9999px;
+
+  /* Spacing */
+  --s-xs: 8px;
+  --s-sm: 12px;
+  --s-md: 16px;
+  --s-lg: 24px;
+  --s-xl: 32px;
+  --s-xxl: 48px;
+
+  /* Layout */
+  --header-h: 64px;
+  --toolbar-h: 56px;
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--canvas);
+  color:var(--body);
+  min-height:100dvh;
+  line-height:1.55;
+  font-weight:400;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;font-weight:500}
+
+/* ===== HEADER ===== */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:var(--canvas);
+  border-bottom:1px solid var(--hairline);
+  height:var(--header-h);
+  display:flex;align-items:center;
+  padding:0 var(--s-lg);
+  gap:var(--s-md);
+}
+.header-brand{display:flex;align-items:center;gap:var(--s-sm);margin-right:auto}
+.header-mark{
+  width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.header-mark svg{width:28px;height:28px}
+.header-title{
+  font-family:"Cormorant Garamond","Times New Roman",serif;
+  font-size:22px;font-weight:500;color:var(--ink);
+  letter-spacing:-0.3px;white-space:nowrap;
+}
+.header-count{
+  font-size:13px;color:var(--muted);font-weight:400;
+  white-space:nowrap;margin-left:2px;
+}
+.header-actions{display:flex;gap:var(--s-xs);flex-shrink:0}
+
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 18px;border-radius:var(--r-md);
+  font-size:14px;font-weight:500;line-height:1;
+  transition:background-color .2s, color .2s;
+  white-space:nowrap;user-select:none;
+  height:40px;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{
+  background:var(--primary);color:var(--on-primary);
+}
+.btn-primary:hover{background:var(--primary-active)}
+.btn-secondary{
+  background:var(--canvas);color:var(--ink);
+  border:1px solid var(--hairline);
+}
+.btn-secondary:hover{background:var(--surface-soft)}
+.btn-sm{padding:6px 14px;font-size:13px;height:32px}
+.btn-icon{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}
+
+/* ===== TOOLBAR ===== */
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:var(--s-sm);padding:var(--s-sm) var(--s-lg);
+  align-items:center;border-bottom:1px solid var(--hairline-soft);
+  background:var(--canvas);height:var(--toolbar-h);
+}
+.filter-group{display:flex;gap:4px;flex-wrap:wrap}
+.filter-chip{
+  padding:6px 14px;border-radius:var(--r-md);
+  font-size:13px;font-weight:500;color:var(--muted);
+  transition:all .2s;white-space:nowrap;
+}
+.filter-chip:hover{color:var(--ink);background:var(--surface-soft)}
+.filter-chip.active{background:var(--surface-card);color:var(--ink)}
+.toolbar-spacer{flex:1}
+.stat-summary{font-size:13px;color:var(--muted-soft);white-space:nowrap}
+
+/* ===== TIMELINE ===== */
+.timeline-outer{
+  position:relative;height:calc(100dvh - var(--header-h) - var(--toolbar-h));
+}
+.timeline-wrap{
+  position:relative;overflow-x:auto;overflow-y:hidden;
+  height:100%;
+  -webkit-overflow-scrolling:touch;
+  cursor:grab;
+  scroll-behavior:smooth;
+}
+.timeline-wrap:active{cursor:grabbing}
+.timeline-wrap::-webkit-scrollbar{height:4px}
+.timeline-wrap::-webkit-scrollbar-track{background:transparent}
+.timeline-wrap::-webkit-scrollbar-thumb{background:var(--hairline);border-radius:2px}
+
+/* The main horizontal line */
+.timeline-line{
+  position:absolute;left:0;right:0;
+  top:50%;height:2px;
+  background:var(--hairline);
+  transform:translateY(-50%);
+  pointer-events:none;z-index:0;
+}
+
+.timeline-track{
+  display:flex;align-items:center;
+  padding:0 calc(50vw - 120px);
+  min-width:max-content;
+  position:relative;z-index:1;
+  height:100%;
+}
+
+/* ===== YEAR MARKER ===== */
+.year-marker{
+  flex-shrink:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  width:90px;position:relative;z-index:2;
+}
+.year-marker-ring{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--canvas);
+  border:2px solid var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 6px var(--canvas);
+}
+.year-marker-dot{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--primary);
+}
+.year-marker-text{
+  margin-top:var(--s-sm);
+  font-family:"Cormorant Garamond","Times New Roman",serif;
+  font-size:26px;font-weight:500;color:var(--ink);
+  letter-spacing:-0.3px;line-height:1;
+}
+
+/* ===== EVENT NODE ===== */
+.tl-node{position:relative;flex-shrink:0}
+.tl-spacer{flex-shrink:0;width:100px}
+
+.tl-card{
+  width:272px;background:var(--canvas);border-radius:var(--r-lg);
+  border:1px solid var(--hairline);
+  padding:var(--s-lg);cursor:pointer;transition:all .25s;
+  position:relative;user-select:none;
+}
+.tl-card:hover{
+  border-color:var(--primary);
+  transform:translateY(-2px);
+  box-shadow:0 4px 16px rgba(20,20,19,.06);
+}
+
+/* Category accent bar */
+.tl-card::before{
+  content:'';position:absolute;top:-1px;left:-1px;right:-1px;height:4px;
+  border-radius:var(--r-lg) var(--r-lg) 0 0;
+}
+.tl-card.cat-work::before{background:var(--primary)}
+.tl-card.cat-travel::before{background:var(--accent-blue)}
+.tl-card.cat-family::before{background:var(--accent-rose)}
+.tl-card.cat-health::before{background:var(--accent-green)}
+.tl-card.cat-other::before{background:var(--accent-amber)}
+
+/* Above / below positioning */
+.tl-node-above .tl-card{margin-bottom:44px}
+.tl-node-below .tl-card{margin-top:44px}
+
+/* Dot on timeline */
+.tl-dot{
+  position:absolute;left:50%;transform:translateX(-50%);
+  width:12px;height:12px;border-radius:50%;
+  background:var(--canvas);border:2px solid var(--hairline);
+  z-index:3;transition:all .25s;
+}
+.tl-node-above .tl-dot{bottom:-38px}
+.tl-node-below .tl-dot{top:-38px}
+.tl-card:hover .tl-dot{border-color:var(--primary);transform:translateX(-50%) scale(1.4)}
+.tl-card.cat-work .tl-dot{border-color:var(--primary)}
+.tl-card.cat-travel .tl-dot{border-color:var(--accent-blue)}
+.tl-card.cat-family .tl-dot{border-color:var(--accent-rose)}
+.tl-card.cat-health .tl-dot{border-color:var(--accent-green)}
+.tl-card.cat-other .tl-dot{border-color:var(--accent-amber)}
+
+/* Connector stem */
+.tl-card::after{
+  content:'';position:absolute;left:50%;width:1px;
+  background:var(--hairline);transform:translateX(-50%);z-index:0;
+}
+.tl-node-above .tl-card::after{bottom:-20px;height:24px}
+.tl-node-below .tl-card::after{top:-24px;height:24px}
+
+/* Card content */
+.tl-date{
+  font-size:12px;color:var(--muted-soft);font-weight:500;
+  letter-spacing:.5px;margin-bottom:8px;
+}
+.tl-year-badge{
+  display:inline-block;padding:2px 8px;border-radius:var(--r-xs);
+  font-size:11px;font-weight:600;letter-spacing:.8px;
+  background:var(--surface-card);color:var(--muted);
+  text-transform:none;vertical-align:middle;
+}
+.tl-title{
+  font-family:"Cormorant Garamond","Times New Roman",serif;
+  font-size:20px;font-weight:500;color:var(--ink);
+  line-height:1.25;margin-bottom:6px;letter-spacing:-0.2px;
+}
+.tl-desc{
+  font-size:13px;color:var(--muted);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  margin-bottom:var(--s-sm);
+}
+.tl-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tl-cat-tag{
+  font-size:11px;font-weight:600;letter-spacing:.5px;
+  padding:3px 10px;border-radius:var(--r-pill);
+}
+.tl-cat-tag.cat-work{background:var(--cat-work-bg);color:var(--primary)}
+.tl-cat-tag.cat-travel{background:var(--cat-travel-bg);color:var(--accent-blue)}
+.tl-cat-tag.cat-family{background:var(--cat-family-bg);color:var(--accent-rose)}
+.tl-cat-tag.cat-health{background:var(--cat-health-bg);color:var(--accent-green)}
+.tl-cat-tag.cat-other{background:var(--cat-other-bg);color:var(--accent-amber)}
+.tl-emotion{font-size:12px;color:var(--muted-soft)}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 20px;text-align:center;flex:1;min-width:100%;
+}
+.empty-icon{font-size:3rem;margin-bottom:var(--s-md);opacity:.4}
+.empty-title{
+  font-family:"Cormorant Garamond","Times New Roman",serif;
+  font-size:28px;font-weight:400;color:var(--ink);
+  margin-bottom:var(--s-xs);letter-spacing:-0.3px;
+}
+.empty-desc{
+  font-size:14px;color:var(--muted);max-width:320px;
+  margin-bottom:var(--s-lg);line-height:1.6;
+}
+
+/* ===== MODAL ===== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(20,20,19,.25);
+  display:flex;align-items:center;justify-content:center;
+  padding:var(--s-lg);animation:fadeIn .2s;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.modal{
+  background:var(--canvas);border-radius:var(--r-lg);
+  border:1px solid var(--hairline);
+  width:100%;max-width:460px;max-height:90dvh;overflow-y:auto;
+  padding:var(--s-xl);animation:slideUp .25s;
+  position:relative;
+}
+.modal-close{
+  position:absolute;top:var(--s-md);right:var(--s-md);
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:18px;transition:all .2s;
+}
+.modal-close:hover{background:var(--surface-card);color:var(--ink)}
+.modal h3{
+  font-family:"Cormorant Garamond","Times New Roman",serif;
+  font-size:24px;font-weight:400;color:var(--ink);
+  margin-bottom:var(--s-lg);letter-spacing:-0.3px;
+}
+
+.form-group{margin-bottom:var(--s-md)}
+.form-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--body-strong)}
+.form-input,.form-select,.form-textarea{
+  width:100%;padding:10px 14px;border:1px solid var(--hairline);
+  border-radius:var(--r-md);background:var(--canvas);
+  font-size:14px;font-weight:400;outline:none;transition:border-color .2s;
+  color:var(--ink);
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(204,120,92,.12);
+}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.55}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c6a64' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-sm)}
+.form-actions{display:flex;gap:var(--s-sm);margin-top:var(--s-lg);justify-content:flex-end}
+.form-error{font-size:12px;color:var(--primary-active);margin-top:4px;display:none}
+.form-error.show{display:block}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:var(--s-lg);left:50%;transform:translateX(-50%);
+  z-index:300;background:var(--surface-dark);color:var(--on-dark);
+  padding:10px 24px;border-radius:var(--r-md);
+  font-size:13px;font-weight:500;
+  animation:toastIn .3s,toastOut .3s 2.5s forwards;
+  pointer-events:none;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+
+/* ===== CONFIRM DIALOG ===== */
+.confirm-overlay{
+  position:fixed;inset:0;z-index:250;
+  background:rgba(20,20,19,.25);
+  display:flex;align-items:center;justify-content:center;padding:var(--s-lg);
+}
+.confirm-box{
+  background:var(--canvas);border-radius:var(--r-lg);
+  border:1px solid var(--hairline);
+  padding:var(--s-xl);max-width:360px;width:100%;text-align:center;
+  animation:slideUp .25s;
+}
+.confirm-box p{font-size:14px;color:var(--body);margin-bottom:var(--s-lg);line-height:1.6}
+.confirm-actions{display:flex;gap:var(--s-sm);justify-content:center}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .header{padding:0 var(--s-sm);gap:var(--s-xs)}
+  .header-title{font-size:18px}
+  .btn{padding:8px 14px;font-size:13px;height:36px}
+  .toolbar{padding:var(--s-xs) var(--s-sm);height:auto;min-height:var(--toolbar-h)}
+  .filter-chip{padding:5px 10px;font-size:12px}
+  .timeline-track{padding:0 40px}
+  .tl-spacer{width:60px}
+  .tl-card{width:230px;padding:var(--s-md)}
+  .tl-title{font-size:18px}
+  .modal{padding:var(--s-lg);margin:8px}
+  .form-row{grid-template-columns:1fr}
+  .year-marker{width:70px}
+  .year-marker-text{font-size:22px}
+  .year-marker-ring{width:32px;height:32px}
+  .year-marker-dot{width:10px;height:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-mark">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="14" cy="14" r="13" stroke="#141413" stroke-width="2"/>
+        <circle cx="14" cy="14" r="5" fill="#cc785c"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">光阴账本</div>
+      <div class="header-count" id="headerCount">0 个珍贵瞬间</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-secondary btn-sm" onclick="handleExport()">导出</button>
+    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importFile').click()">导入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+    <button class="btn btn-primary" onclick="openModal()">+ 记录瞬间</button>
+  </div>
+</header>
+
+<!-- TOOLBAR -->
+<div class="toolbar" id="toolbar">
+  <div class="filter-group" id="categoryFilters">
+    <button class="filter-chip active" data-cat="all">全部</button>
+    <button class="filter-chip" data-cat="work">工作</button>
+    <button class="filter-chip" data-cat="travel">旅行</button>
+    <button class="filter-chip" data-cat="family">家庭</button>
+    <button class="filter-chip" data-cat="health">健康</button>
+    <button class="filter-chip" data-cat="other">其他</button>
+  </div>
+  <div class="toolbar-spacer"></div>
+  <div class="stat-summary" id="statSummary"></div>
+</div>
+
+<!-- TIMELINE -->
+<div class="timeline-outer">
+  <div class="timeline-wrap" id="timelineWrap">
+    <div class="timeline-line"></div>
+    <div class="timeline-track" id="timelineTrack"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" style="display:none" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <h3 id="modalTitle">记录一个珍贵瞬间</h3>
+    <form id="eventForm" onsubmit="handleSubmit(event)">
+      <input type="hidden" id="eventId">
+      <div class="form-group">
+        <label class="form-label" for="eventDate">日期</label>
+        <input type="date" class="form-input" id="eventDate" required>
+        <div class="form-error" id="dateError"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="eventTitle">标题</label>
+        <input type="text" class="form-input" id="eventTitle" placeholder="给这个瞬间取个名字" maxlength="50" required>
+        <div class="form-error" id="titleError"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="eventCategory">分类</label>
+          <select class="form-select" id="eventCategory">
+            <option value="work">工作</option>
+            <option value="travel">旅行</option>
+            <option value="family">家庭</option>
+            <option value="health">健康</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="eventEmotion">心情</label>
+          <select class="form-select" id="eventEmotion">
+            <option value="happy">开心</option>
+            <option value="touched">感动</option>
+            <option value="achievement">成就</option>
+            <option value="gratitude">感恩</option>
+            <option value="calm">平静</option>
+            <option value="excited">激动</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="eventDesc">描述</label>
+        <textarea class="form-textarea" id="eventDesc" placeholder="写下这个瞬间的故事…" maxlength="300"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnDelete" style="display:none;color:#c64545;border-color:#e8c8c8" onclick="handleDelete()">删除</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay" style="display:none">
+  <div class="confirm-box">
+    <p id="confirmMsg">确定要删除这个瞬间吗？此操作无法撤销。</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-primary" id="confirmBtn" style="background:#c64545">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== DATA LAYER ===== */
+const STORAGE_KEY = 'life_timeline_events';
+
+function loadEvents(){try{const d=localStorage.getItem(STORAGE_KEY);return d?JSON.parse(d):[]}catch(e){return[]}}
+function saveEvents(events){localStorage.setItem(STORAGE_KEY,JSON.stringify(events))}
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+const DEMO_EVENTS=[
+  {id:'demo1',date:'2023-03-15',title:'搬进了第一个属于自己的小家',category:'family',emotion:'excited',description:'租了一个朝南的小单间，阳光很好，买了一盆绿萝放在窗边。'},
+  {id:'demo2',date:'2023-07-02',title:'入职新公司',category:'work',emotion:'achievement',description:'经过三轮面试终于拿到了心仪的offer，开始了新的职业旅程。'},
+  {id:'demo3',date:'2023-10-20',title:'第一次独自旅行',category:'travel',emotion:'happy',description:'一个人去了大理，在洱海边骑自行车，看到了最美的日落。'},
+  {id:'demo4',date:'2024-01-01',title:'新年决心：开始跑步',category:'health',emotion:'calm',description:'从1公里都跑不下来，到能轻松跑完5公里，坚持就是胜利。'},
+  {id:'demo5',date:'2024-04-08',title:'小猫晃晃进家门',category:'family',emotion:'touched',description:'在小区楼下捡到一只流浪小橘猫，取名晃晃，从此家里多了个毛茸茸的室友。'},
+  {id:'demo6',date:'2024-06-15',title:'项目上线获得用户好评',category:'work',emotion:'achievement',description:'主导的项目正式上线，看到用户的正向反馈，所有加班都值得了。'},
+  {id:'demo7',date:'2024-09-28',title:'带父母去北京看升旗',category:'travel',emotion:'gratitude',description:'爸妈第一次来北京，凌晨四点就起床去天安门排队，看到国旗升起时妈妈眼眶红了。'},
+  {id:'demo8',date:'2025-02-14',title:'学会做一桌年夜饭',category:'other',emotion:'achievement',description:'跟着视频学了两个月，除夕那天独立做了八道菜，虽然卖相一般但味道得到了全家的认可。'},
+  {id:'demo9',date:'2025-05-20',title:'体检报告全部正常',category:'health',emotion:'gratitude',description:'近一年的规律作息和锻炼有了回报，拿到报告的那一刻特别感恩。'},
+  {id:'demo10',date:'2025-08-08',title:'和朋友们的十年之约',category:'family',emotion:'touched',description:'大学室友四人从四个城市飞到成都重聚，聊了一整夜，好像回到了二十岁。'},
+];
+
+let events=loadEvents();
+if(!events.length){events=DEMO_EVENTS;saveEvents(events)}
+let activeFilter='all';
+let editingId=null;
+
+const CAT_LABELS={work:'工作',travel:'旅行',family:'家庭',health:'健康',other:'其他'};
+const EMO_LABELS={happy:'开心',touched:'感动',achievement:'成就',gratitude:'感恩',calm:'平静',excited:'激动'};
+const CAT_CSS={work:'cat-work',travel:'cat-travel',family:'cat-family',health:'cat-health',other:'cat-other'};
+
+/* ===== RENDER ===== */
+function getFiltered(){return activeFilter==='all'?[...events]:events.filter(e=>e.category===activeFilter)}
+
+function renderAll(){renderStats();renderTimeline()}
+
+function renderStats(){
+  const filtered=getFiltered();
+  const total=filtered.length;
+  const catCounts={};
+  filtered.forEach(e=>{catCounts[e.category]=(catCounts[e.category]||0)+1});
+  const parts=[];
+  if(activeFilter==='all'&&total>0){
+    for(const[c,label]of Object.entries(CAT_LABELS)){
+      if(catCounts[c])parts.push(label+' '+catCounts[c]);
+    }
+  }
+  document.getElementById('headerCount').textContent=total+' 个珍贵瞬间';
+  document.getElementById('statSummary').textContent=activeFilter==='all'&&parts.length
+    ?parts.join('  ·  '):'';
+}
+
+function renderTimeline(){
+  const track=document.getElementById('timelineTrack');
+  const filtered=getFiltered();
+  if(!filtered.length){
+    track.innerHTML=`
+      <div class="empty-state">
+        <div class="empty-icon">&#127783;</div>
+        <div class="empty-title">还没有记录任何瞬间</div>
+        <div class="empty-desc">点击右上角的"记录瞬间"按钮，开始编织你的光阴故事</div>
+        <button class="btn btn-primary" onclick="openModal()">记录第一个瞬间</button>
+      </div>`;
+    return;
+  }
+  const sorted=[...filtered].sort((a,b)=>a.date.localeCompare(b.date));
+  let html='';
+  let lastYear='';
+  let posIdx=0;
+  sorted.forEach((e,i)=>{
+    const year=e.date.slice(0,4);
+    const isNewYear=year!==lastYear;
+    if(isNewYear){
+      lastYear=year;
+      if(i>0){html+=`<div class="tl-spacer"></div>`}
+      html+=`<div class="year-marker"><div class="year-marker-ring"><div class="year-marker-dot"></div></div><span class="year-marker-text">${year}</span></div>`;
+      posIdx=0; /* reset alternation after year marker */
+    }
+    const pos=posIdx%2===0?'tl-node-above':'tl-node-below';
+    posIdx++;
+    html+=`
+      <div class="tl-spacer"></div>
+      <div class="tl-node ${pos}" onclick="openModal('${e.id}')">
+        <div class="tl-card ${CAT_CSS[e.category]||'cat-other'}">
+          <div class="tl-dot"></div>
+          <div class="tl-date"><span class="tl-year-badge">${year}</span>&nbsp;${e.date.slice(5)}</div>
+          <div class="tl-title">${escHtml(e.title)}</div>
+          ${e.description?`<div class="tl-desc">${escHtml(e.description)}</div>`:''}
+          <div class="tl-tags">
+            <span class="tl-cat-tag ${CAT_CSS[e.category]||'cat-other'}">${CAT_LABELS[e.category]||e.category}</span>
+            ${e.emotion?`<span class="tl-emotion">${EMO_LABELS[e.emotion]||e.emotion}</span>`:''}
+          </div>
+        </div>
+      </div>`;
+  });
+  html+=`<div class="tl-spacer"></div>`;
+  track.innerHTML=html;
+}
+
+function escHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* ===== MODAL ===== */
+function openModal(id){
+  editingId=id||null;
+  const form=document.getElementById('eventForm');
+  form.reset();
+  document.getElementById('eventId').value='';
+  document.getElementById('dateError').classList.remove('show');
+  document.getElementById('titleError').classList.remove('show');
+  document.getElementById('btnDelete').style.display='none';
+
+  if(id){
+    const e=events.find(ev=>ev.id===id);
+    if(!e)return;
+    document.getElementById('modalTitle').textContent='编辑瞬间';
+    document.getElementById('eventId').value=e.id;
+    document.getElementById('eventDate').value=e.date;
+    document.getElementById('eventTitle').value=e.title;
+    document.getElementById('eventCategory').value=e.category||'other';
+    document.getElementById('eventEmotion').value=e.emotion||'happy';
+    document.getElementById('eventDesc').value=e.description||'';
+    document.getElementById('btnDelete').style.display='';
+  }else{
+    document.getElementById('modalTitle').textContent='记录一个珍贵瞬间';
+    document.getElementById('eventDate').value=new Date().toISOString().slice(0,10);
+    document.getElementById('eventCategory').value='other';
+    document.getElementById('eventEmotion').value='happy';
+  }
+  document.getElementById('modalOverlay').style.display='flex';
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').style.display='none';
+  editingId=null;
+}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+
+/* ===== FORM ===== */
+function handleSubmit(e){
+  e.preventDefault();
+  const date=document.getElementById('eventDate').value.trim();
+  const title=document.getElementById('eventTitle').value.trim();
+  const category=document.getElementById('eventCategory').value;
+  const emotion=document.getElementById('eventEmotion').value;
+  const desc=document.getElementById('eventDesc').value.trim();
+
+  let valid=true;
+  if(!date){document.getElementById('dateError').textContent='请选择日期';document.getElementById('dateError').classList.add('show');valid=false}
+  else{document.getElementById('dateError').classList.remove('show')}
+  if(!title){document.getElementById('titleError').textContent='请输入标题';document.getElementById('titleError').classList.add('show');valid=false}
+  else if(title.length>50){document.getElementById('titleError').textContent='标题不超过50字';document.getElementById('titleError').classList.add('show');valid=false}
+  else{document.getElementById('titleError').classList.remove('show')}
+  if(!valid)return;
+
+  const existingId=document.getElementById('eventId').value;
+  if(existingId){
+    const idx=events.findIndex(ev=>ev.id===existingId);
+    if(idx!==-1){events[idx]={...events[idx],date,title,category,emotion,description:desc}}
+    showToast('瞬间已更新');
+  }else{
+    events.push({id:genId(),date,title,category,emotion,description:desc});
+    showToast('珍贵瞬间已记录');
+  }
+  saveEvents(events);closeModal();renderAll();
+}
+
+function handleDelete(){
+  const id=document.getElementById('eventId').value;
+  if(!id)return;
+  const e=events.find(ev=>ev.id===id);
+  if(!e)return;
+  document.getElementById('confirmMsg').textContent=`确定要删除"${e.title}"吗？此操作无法撤销。`;
+  document.getElementById('confirmOverlay').style.display='flex';
+  document.getElementById('confirmBtn').onclick=function(){
+    events=events.filter(ev=>ev.id!==id);
+    saveEvents(events);closeConfirm();closeModal();renderAll();
+    showToast('瞬间已删除');
+  };
+}
+function closeConfirm(){document.getElementById('confirmOverlay').style.display='none'}
+
+/* ===== TOAST ===== */
+function showToast(msg){
+  const existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+
+/* ===== EXPORT / IMPORT ===== */
+function handleExport(){
+  if(!events.length){showToast('没有数据可导出');return}
+  const blob=new Blob([JSON.stringify(events,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download=`光阴账本_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+  showToast('数据已导出');
+}
+
+function handleImport(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!Array.isArray(data))throw new Error('格式错误');
+      const merged=[...events];let added=0;
+      data.forEach(item=>{
+        if(!item.id||!item.date||!item.title)return;
+        if(!merged.find(m=>m.id===item.id)){merged.push(item);added++}
+      });
+      if(!added){showToast('没有新数据可导入');return}
+      events=merged;saveEvents(events);renderAll();
+      showToast(`成功导入 ${added} 条记录`);
+    }catch(err){showToast('导入失败：文件格式不正确')}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+/* ===== FILTER ===== */
+document.getElementById('categoryFilters').addEventListener('click',function(e){
+  const chip=e.target.closest('.filter-chip');
+  if(!chip)return;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  activeFilter=chip.dataset.cat;renderAll();
+});
+
+/* ===== DRAG SCROLL ===== */
+(function(){
+  const wrap=document.getElementById('timelineWrap');
+  let down=false,startX=0,scrollLeft=0;
+  wrap.addEventListener('mousedown',function(e){
+    if(e.target.closest('.tl-card')||e.target.closest('.year-marker'))return;
+    down=true;wrap.style.cursor='grabbing';
+    startX=e.pageX-wrap.offsetLeft;scrollLeft=wrap.scrollLeft;
+  });
+  wrap.addEventListener('mouseleave',function(){down=false;wrap.style.cursor='grab'});
+  wrap.addEventListener('mouseup',function(){down=false;wrap.style.cursor='grab'});
+  wrap.addEventListener('mousemove',function(e){
+    if(!down)return;e.preventDefault();
+    const x=e.pageX-wrap.offsetLeft;
+    wrap.scrollLeft=scrollLeft-(x-startX)*1.5;
+  });
+  wrap.addEventListener('touchstart',function(e){
+    if(e.target.closest('.tl-card')||e.target.closest('.year-marker'))return;
+    down=true;startX=e.touches[0].pageX-wrap.offsetLeft;scrollLeft=wrap.scrollLeft;
+  },{passive:false});
+  wrap.addEventListener('touchend',function(){down=false});
+  wrap.addEventListener('touchmove',function(e){
+    if(!down)return;
+    const x=e.touches[0].pageX-wrap.offsetLeft;
+    wrap.scrollLeft=scrollLeft-(x-startX)*1.5;
+  },{passive:false});
+})();
+
+/* ===== KEYBOARD ===== */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(document.getElementById('confirmOverlay').style.display==='flex')closeConfirm();
+    else closeModal();
+  }
+});
+
+/* ===== INIT ===== */
+renderAll();
+</script>
+</body>
+</html>
