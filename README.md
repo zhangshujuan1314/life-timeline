@@ -1,5 +1,7 @@
 # 光阴账本 · Life Timeline
 
+> **状态：Completed / Frozen** — 这是一个已完成的单文件本地优先作品，当前不继续扩展产品功能。数据仅保存在浏览器 Local Storage；仓库主要作为轻量交互与信息可视化作品保留。
+
 一条温暖的时间长河，记录生命中每一个珍贵瞬间。
 
 ![](https://img.shields.io/badge/纯前端-零依赖-brightgreen) ![](https://img.shields.io/badge/数据存储-Local%20Storage-blue) ![](https://img.shields.io/badge/设计系统-Claude%20Style-coral)
